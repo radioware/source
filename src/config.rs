@@ -35,6 +35,7 @@ pub(crate) struct Configuration {
     pub(crate) output_host: String,
     pub(crate) output_samplerate: u32,
     pub(crate) output_bitrate: u32,
+    pub(crate) label_bind: String,
 }
 
 impl Default for Configuration {
@@ -48,6 +49,7 @@ impl Default for Configuration {
             output_host: "localhost:40000".to_string(),
             output_samplerate: 8000,
             output_bitrate: 16000,
+            label_bind: String::new(),
         }
     }
 }
@@ -135,6 +137,16 @@ struct Cli {
     #[arg(long, value_name = "b/s")]
     #[serde(skip_serializing_if = "Option::is_none")]
     output_bitrate: Option<u32>,
+
+    /// Address the scan-label listener binds to.
+    ///
+    /// A minimal Icecast endpoint for a second rtl_airband `icecast` output with
+    /// `send_scan_freq_tags = true`: the MP3 is discarded and the frequency
+    /// label is sent to `output_host` as a label datagram. Empty disables it.
+    /// Default: empty.
+    #[arg(long, value_name = "host:port")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    label_bind: Option<String>,
 }
 
 pub(crate) fn parse() -> Result<Configuration> {

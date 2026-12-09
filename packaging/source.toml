@@ -30,3 +30,11 @@ output_samplerate = 8000
 
 # Output Opus bitrate (bit/s).
 output_bitrate = 16000
+
+# Scan-frequency labels from rtl_airband. Point a second rtl_airband "icecast"
+# output (send_scan_freq_tags = true) at this address; the MP3 is discarded
+# and the label is sent to output_host as a datagram: FF 00 01 <UTF-8 label>,
+# on change and every 5 s.
+# Empty disables it. Example: "127.0.0.1:40002".
+label_bind = ""
+
