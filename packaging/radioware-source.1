@@ -40,6 +40,16 @@ Output sample rate, in Hz.
 .BR \-\-output\-bitrate " " \fIBPS\fR
 Target Opus bitrate, in bits per second.
 .TP
+.BR \-\-label\-bind " " \fIHOST:PORT\fR
+Address of the scan\-label listener: a minimal Icecast endpoint for a second
+rtl_airband \fBicecast\fR output with \fBsend_scan_freq_tags = true\fR. The MP3
+is discarded; the frequency label is sent to the output host as a datagram
+starting with the bytes FF 00 01, followed by the label in UTF\-8. Empty
+(the default) disables it.
+.TP
+.BR \-\-label\-repeat " " \fISECONDS\fR
+Interval between repeats of the current scan label (default: 5).
+.TP
 .BR \-h ", " \-\-help
 Print help.
 .TP

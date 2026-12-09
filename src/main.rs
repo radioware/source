@@ -22,6 +22,7 @@ use signal_hook::iterator::Signals;
 use signal_hook::low_level;
 use std::env;
 use std::thread::JoinHandle;
+use std::time::Duration;
 use tracing::{Level, error, info};
 
 mod codec;
@@ -29,6 +30,7 @@ mod common;
 mod config;
 mod errors;
 mod input;
+mod labels;
 mod listener;
 mod log;
 mod opus;
@@ -81,10 +83,27 @@ fn program() -> Result<()> {
         result
     });
 
+    info!("Creating output socket");
+    let output_socket = std::net::UdpSocket::bind(&configuration.output_bind)?;
+
+    if !configuration.label_bind.is_empty() {
+        info!("Starting scan label threads");
+        let (label_sender, label_receiver) = std::sync::mpsc::channel::<String>();
+        let label_socket = output_socket.try_clone()?;
+        let output_host = configuration.output_host.clone();
+        let repeat = Duration::from_secs(configuration.label_repeat.max(1));
+        std::thread::spawn(move || {
+            labels::forward(label_receiver, label_socket, output_host, repeat)
+        });
+        let label_bind = configuration.label_bind.clone();
+        let label_listener = std::net::TcpListener::bind(&label_bind)?;
+        std::thread::spawn(move || labels::listen(label_listener, &label_bind, label_sender));
+    }
+
     info!("Starting output thread");
     let output_host = configuration.output_host.clone();
     let output_handler: JoinHandle<Result<()>> = std::thread::spawn(move || {
-        let result = output::run(encoder, &configuration.output_bind, pcm_receiver, output_host);
+        let result = output::run(encoder, output_socket, pcm_receiver, output_host);
         if result.is_err() {
             let _ = low_level::raise(SIGTERM);
         }

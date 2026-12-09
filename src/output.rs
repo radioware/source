@@ -22,15 +22,12 @@ use tracing::info;
 
 pub(crate) fn run(
     mut encoder: codec::Encoder,
-    socket_bind: &str,
+    sck: UdpSocket,
     pcm_receiver: Receiver<f32>,
     output_host: String,
 ) -> crate::errors::Result<()> {
     let frame_size = encoder.frame_size();
     let mut frame: Vec<i16> = Vec::with_capacity(frame_size);
-
-    info!("Creating output socket");
-    let sck = UdpSocket::bind(socket_bind)?;
 
     info!("Starting output loop");
     while let Ok(sample) = pcm_receiver.recv() {
