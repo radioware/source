@@ -87,17 +87,23 @@ fn program() -> Result<()> {
     let output_socket = std::net::UdpSocket::bind(&configuration.output_bind)?;
 
     if !configuration.label_bind.is_empty() {
-        info!("Starting scan label threads");
+        info!(
+            "Starting scan label listener on {}",
+            configuration.label_bind
+        );
+        let listener = std::net::TcpListener::bind(&configuration.label_bind)?;
         let (label_sender, label_receiver) = std::sync::mpsc::channel::<String>();
         let label_socket = output_socket.try_clone()?;
         let output_host = configuration.output_host.clone();
-        let repeat = Duration::from_secs(configuration.label_repeat.max(1));
         std::thread::spawn(move || {
-            labels::forward(label_receiver, label_socket, output_host, repeat)
+            labels::forward(
+                label_receiver,
+                label_socket,
+                output_host,
+                Duration::from_secs(5),
+            )
         });
-        let label_bind = configuration.label_bind.clone();
-        let label_listener = std::net::TcpListener::bind(&label_bind)?;
-        std::thread::spawn(move || labels::listen(label_listener, &label_bind, label_sender));
+        std::thread::spawn(move || labels::listen(listener, label_sender));
     }
 
     info!("Starting output thread");

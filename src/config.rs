@@ -36,7 +36,6 @@ pub(crate) struct Configuration {
     pub(crate) output_samplerate: u32,
     pub(crate) output_bitrate: u32,
     pub(crate) label_bind: String,
-    pub(crate) label_repeat: u64,
 }
 
 impl Default for Configuration {
@@ -51,7 +50,6 @@ impl Default for Configuration {
             output_samplerate: 8000,
             output_bitrate: 16000,
             label_bind: String::new(),
-            label_repeat: 5,
         }
     }
 }
@@ -149,14 +147,6 @@ struct Cli {
     #[arg(long, value_name = "host:port")]
     #[serde(skip_serializing_if = "Option::is_none")]
     label_bind: Option<String>,
-
-    /// Seconds between repeats of the current scan label.
-    ///
-    /// The label is sent when it changes and repeated at this interval so
-    /// listeners that join later still receive it. Default: 5.
-    #[arg(long, value_name = "s")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    label_repeat: Option<u64>,
 }
 
 pub(crate) fn parse() -> Result<Configuration> {
